@@ -1,0 +1,5 @@
+# Preserve already-installed versions. Resolve compatibility through FlaUILibrary.
+robotframework-flaui>=6
+
+# Required by the standalone advanced UIA Control Lab runner.
+uiautomation>=2.0,<3

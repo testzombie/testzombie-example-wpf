@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>TestZombie.WpfDemo</AssemblyName>
+    <ApplicationIcon>Assets\testzombie.ico</ApplicationIcon>
+    <RootNamespace>TestZombie.WpfDemo</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Remove="Assets\testzombie-logo.png" />
+    <Resource Include="Assets\testzombie-logo.png" />
+    <None Remove="Assets\testzombie.ico" />
+    <Resource Include="Assets\testzombie.ico" />
+  </ItemGroup>
+</Project>

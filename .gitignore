@@ -1,0 +1,19 @@
+.venv/
+.venv-uia/
+.venv-rpa/
+codeupdate-sandbox/
+results/
+**/bin/
+**/obj/
+*.pyc
+__pycache__/
+.vs/
+
+# Lokale API-Zugangsdaten niemals committen
+testzombie-local.ps1
+testzombie-local.*.ps1
+!testzombie-local.example.ps1
+
+# TestZombie CodeUpdate backups/lockfiles
+*.testzombie.bak
+*.testzombie.lock
