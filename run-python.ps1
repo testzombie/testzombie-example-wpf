@@ -4,11 +4,17 @@
 param(
     [ValidateSet(0, 1, 2, 3)] [int] $Level = 0,
     [string] $PythonExe = '',
-    [switch] $Discovery
+    [switch] $Discovery,
+    [switch] $AutoContext,
+    [ValidateSet("CONTENT", "FULL")] [string] $CaptureMode,
+    [switch] $RefreshMetadata,
+    [switch] $ConfiguredContext
 )
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 $root = $PSScriptRoot
+if ($AutoContext -and $ConfiguredContext) { throw 'Choose either AutoContext or ConfiguredContext.' }
+$useAutoContext = -not $ConfiguredContext
 # CodeUpdate ist opt-in; eine eindeutige Quellcode-Grenze verhindert
 # Veraenderungen ausserhalb dieses Examples.
 if ([string]::IsNullOrWhiteSpace($env:TZ_CODE_UPDATE_ROOT)) {
@@ -43,9 +49,11 @@ $syncScript = Join-Path $root 'tools\verify_library.py'
 if ($LASTEXITCODE -ne 0) { throw 'TestZombie Windows Library nicht installiert. Siehe README.md: Installation per pip oder -LibraryPath.' }
 
 # TestZombie configuration is shared by FlaUI/RPA/direct Python.
-if (-not $env:TZ_APP_NAME) { $env:TZ_APP_NAME = 'TestZombie.WpfDemo' }
-if (-not $env:TZ_WINDOW_NAME) { $env:TZ_WINDOW_NAME = 'TestZombie WPF Demo' }
-if (-not $env:TZ_WINDOW_AUTOMATION_ID) { $env:TZ_WINDOW_AUTOMATION_ID = 'TestZombieDemoWindow' }
+if (-not $useAutoContext) {
+    if (-not $env:TZ_APP_NAME) { $env:TZ_APP_NAME = 'TestZombie.WpfDemo' }
+    if (-not $env:TZ_WINDOW_NAME) { $env:TZ_WINDOW_NAME = 'TestZombie WPF Demo' }
+    if (-not $env:TZ_WINDOW_AUTOMATION_ID) { $env:TZ_WINDOW_AUTOMATION_ID = 'TestZombieDemoWindow' }
+}
 # Import-Check als Python-Datei statt Inline-Code mit -c. Windows PowerShell 5.1
 # entfernt sonst u.U. verschachtelte Anfuehrungszeichen vor der Python-Ausfuehrung.
 # Die Pruefung benoetigt weder API-Verbindung noch Paketinstallation.
@@ -83,8 +91,31 @@ try {
     # Interception is activated by the separate TestZombie runner.
     if (-not $env:TZ_ENABLED) { $env:TZ_ENABLED = '1' }
     $demo = Join-Path $root 'tests\python_uiautomation_original.py'
-    & $PythonExe -m testzombie_windows.run_python $demo --level $Level
-    $rc = $LASTEXITCODE
+    # Remove even filters loaded from testzombie-local.ps1, only for this run.
+    $savedFilters = @{}
+    try {
+        if ($PSBoundParameters.ContainsKey('CaptureMode')) {
+            $savedFilters['TZ_CAPTURE_MODE'] = [Environment]::GetEnvironmentVariable('TZ_CAPTURE_MODE', 'Process')
+            $env:TZ_CAPTURE_MODE = $CaptureMode
+        }
+        if ($RefreshMetadata) {
+            $savedFilters['TZ_REFRESH_METADATA'] = [Environment]::GetEnvironmentVariable('TZ_REFRESH_METADATA', 'Process')
+            $env:TZ_REFRESH_METADATA = '1'
+        }
+        if ($useAutoContext) {
+            foreach ($name in @('TZ_APP_NAME', 'TZ_WINDOW_NAME', 'TZ_WINDOW_AUTOMATION_ID')) {
+                $savedFilters[$name] = [Environment]::GetEnvironmentVariable($name, 'Process')
+                [Environment]::SetEnvironmentVariable($name, $null, 'Process')
+            }
+            Write-Host '[TestZombie Windows] Automatic application/window detection' -ForegroundColor Cyan
+        }
+        & $PythonExe -m testzombie_windows.run_python $demo --level $Level
+        $rc = $LASTEXITCODE
+    } finally {
+        foreach ($name in $savedFilters.Keys) {
+            [Environment]::SetEnvironmentVariable($name, $savedFilters[$name], 'Process')
+        }
+    }
     # A successful native keyword alone does not prove a correct AI target.
     # Level-3 QA runs outside the customer's unchanged Python test and reads
     # only the synthetic demo's status/details. Fail on wrong semantic values.
