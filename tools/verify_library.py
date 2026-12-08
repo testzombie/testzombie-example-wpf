@@ -11,23 +11,24 @@ from pathlib import Path
 import sys
 
 PACKAGE = 'testzombie-windows'
-MIN_VERSION = (0, 2, 27)
+MIN_VERSION = (0, 2, 30)
 
 
 def verify(kind='robot'):
+    setup = r'.\setup-uia.ps1' if kind == 'uia' else r'.\setup.ps1 (FlaUI) oder .\setup-rpa.ps1 (RPA)'
     try:
         version = metadata.version(PACKAGE)
     except metadata.PackageNotFoundError as exc:
-        raise RuntimeError('TestZombie Windows Library fehlt. Erst setup.ps1 oder '
-                           'pip install testzombie-windows / Pfad-zum-Wheel ausfuehren.') from exc
+        raise RuntimeError(f'TestZombie Windows Library fehlt. {setup} ausfuehren; '
+                           'fuer ein lokales Wheel -LibraryPath am Setup-Skript angeben.') from exc
     try:
         numbers = tuple(int(p) for p in version.split('.')[:3])
     except ValueError as exc:
         raise RuntimeError(f'Ungueltige Library-Version: {version}') from exc
     if numbers < MIN_VERSION:
         raise RuntimeError(f'Installierte Library {version} ist zu alt. '
-                           'Dieses Example benoetigt mindestens 0.2.27. '
-                           'Bitte per pip oder lokalem Wheel aktualisieren.')
+                           'Dieses Example benoetigt mindestens 0.2.30. '
+                           f'Bitte {setup} erneut ausfuehren.')
     for name in ('testzombie_windows', 'testzombie_windows.uia_actions',
                  'testzombie_windows.resource_listener', 'uiautomation'):
         try:

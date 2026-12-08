@@ -8,13 +8,17 @@ param(
     [switch] $AutoContext,
     [ValidateSet("CONTENT", "FULL")] [string] $CaptureMode,
     [switch] $RefreshMetadata,
-    [switch] $ConfiguredContext
+    [switch] $ConfiguredContext,
+    [switch] $NativeCoverage,
+    [switch] $Native
 )
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 $root = $PSScriptRoot
 if ($AutoContext -and $ConfiguredContext) { throw 'Choose either AutoContext or ConfiguredContext.' }
 $useAutoContext = -not $ConfiguredContext
+if ($NativeCoverage -and $Level -ne 0) { throw 'NativeCoverage uses Level 0 only.' }
+if ($Native -and -not $NativeCoverage) { throw 'Native comparison is available with -NativeCoverage.' }
 # CodeUpdate ist opt-in; eine eindeutige Quellcode-Grenze verhindert
 # Veraenderungen ausserhalb dieses Examples.
 if ([string]::IsNullOrWhiteSpace($env:TZ_CODE_UPDATE_ROOT)) {
@@ -40,13 +44,13 @@ if ($Discovery) {
 if ($env:OS -ne 'Windows_NT') { throw 'Windows mit interaktiver Desktopsitzung erforderlich.' }
 if (-not $PythonExe) { $PythonExe = Join-Path $root '.venv-uia\Scripts\python.exe' }
 if (-not (Test-Path -LiteralPath $PythonExe)) {
-    throw "Python nicht gefunden: $PythonExe. Siehe README (uiautomation-Venv einrichten)."
+    throw "Python nicht gefunden: $PythonExe. Zuerst .\setup-uia.ps1 ausfuehren."
 }
 
 # Check the independently installed TestZombie Library (never auto-install).
 $syncScript = Join-Path $root 'tools\verify_library.py'
 & $PythonExe $syncScript --kind uia
-if ($LASTEXITCODE -ne 0) { throw 'TestZombie Windows Library nicht installiert. Siehe README.md: Installation per pip oder -LibraryPath.' }
+if ($LASTEXITCODE -ne 0) { throw 'TestZombie Windows Library fehlt oder ist inkompatibel. .\setup-uia.ps1 ausfuehren (lokales Wheel: -LibraryPath am Setup-Skript).' }
 
 # TestZombie configuration is shared by FlaUI/RPA/direct Python.
 if (-not $useAutoContext) {
@@ -85,8 +89,10 @@ if ($Level -eq 3 -or -not (Test-Path -LiteralPath $app)) {
 $startedApp = $null
 $rc = 1
 try {
-    $startedApp = Start-Process -FilePath $app -ArgumentList @('--mutation-level', "$Level") -PassThru
-    Start-Sleep -Milliseconds 1500
+    if (-not $NativeCoverage) {
+        $startedApp = Start-Process -FilePath $app -ArgumentList @('--mutation-level', "$Level") -PassThru
+        Start-Sleep -Milliseconds 1500
+    }
     # The test contains only native uiautomation code, no TestZombie imports.
     # Interception is activated by the separate TestZombie runner.
     if (-not $env:TZ_ENABLED) { $env:TZ_ENABLED = '1' }
@@ -109,7 +115,13 @@ try {
             }
             Write-Host '[TestZombie Windows] Automatic application/window detection' -ForegroundColor Cyan
         }
-        & $PythonExe -m testzombie_windows.run_python $demo --level $Level
+        if ($NativeCoverage) {
+            $coverage = Join-Path $root 'tests\python_native_coverage.py'
+            if ($Native) { & $PythonExe $coverage --app $app }
+            else { & $PythonExe -m testzombie_windows.run_python $coverage --app $app }
+        } else {
+            & $PythonExe -m testzombie_windows.run_python $demo --level $Level
+        }
         $rc = $LASTEXITCODE
     } finally {
         foreach ($name in $savedFilters.Keys) {

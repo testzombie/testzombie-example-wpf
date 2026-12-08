@@ -1,40 +1,66 @@
 # TestZombie AI – WPF Example
 
-Try self-healing and Discovery with a real Windows desktop application. The same native tests run against different versions of the demo UI, without changing their locators.
+Try self-healing and Discovery with a real Windows desktop application. Run the same tests against different UI versions without changing their locators.
 
 ## Requirements
 
-- Windows with an unlocked desktop session and PowerShell
-- Python 3.10+ (64-bit recommended; Python 3.13 recommended for this demo)
+- Windows with an unlocked desktop and PowerShell
+- Python 3.10+ (Python 3.13 recommended for the demo)
 - .NET 10 SDK
 - A project on [TestZombie AI](https://testzombie.ai)
 
 ## Quick start (Python)
 
-Open PowerShell in this repository after cloning or extracting it.
+Open a terminal in the extracted or cloned repository. Choose PowerShell or Windows Command Prompt (CMD) and use that same terminal for all three steps.
 
 ### 1. Install
+
+**PowerShell**
 
 ```powershell
 .\setup-uia.ps1
 ```
 
-This creates a virtual environment and installs the TestZombie Windows package. The runner builds and starts the WPF app for you.
+**CMD**
+
+```cmd
+powershell -NoProfile -File .\setup-uia.ps1
+```
+
+The setup creates a Python virtual environment and installs TestZombie Windows 0.2.30 or later. The runner builds and starts the WPF app for you.
 
 ### 2. Connect your project
 
+**PowerShell**
+
 ```powershell
-Copy-Item .\testzombie-local.example.ps1 .\testzombie-local.ps1
-notepad .\testzombie-local.ps1
+$env:TZ_API_KEY = "<project-api-key>"
+$env:TZ_API_EMAIL = "<account-email>"
 ```
 
-Enter your project API key and account email. The runners load this file automatically. Do not commit it.
+**CMD**
+
+```cmd
+set "TZ_API_KEY=<project-api-key>"
+set "TZ_API_EMAIL=<account-email>"
+```
+
+Replace the placeholders with your credentials. These settings are local to the current terminal. Optionally, copy `testzombie-local.example.ps1` to `testzombie-local.ps1` and enter your credentials there instead. The runners load that file when present, and its settings override the terminal environment. Never commit real credentials.
 
 ### 3. See self-healing in action
+
+**PowerShell**
 
 ```powershell
 .\run-python.ps1 -Level 0
 .\run-python.ps1 -Level 1
+```
+
+**CMD**
+
+```cmd
+powershell -NoProfile -File .\run-python.ps1 -Level 0
+powershell -NoProfile -File .\run-python.ps1 -Level 1
 ```
 
 Level 0 establishes the baseline. Level 1 changes the UI locators; TestZombie attempts to heal them automatically. Both runs use the same test and project. The Python runner automatically detects the demo window.
@@ -43,7 +69,9 @@ View your runs and healing results in the TestZombie dashboard. The native test 
 
 ## Explore further
 
-Try more challenging UI changes after a successful Level 0 run:
+The following examples use PowerShell. From CMD, prefix each script command with `powershell -NoProfile -File`.
+
+Try more challenging UI changes:
 
 ```powershell
 .\run-python.ps1 -Level 2
@@ -57,11 +85,37 @@ Try more challenging UI changes after a successful Level 0 run:
 .\run-python.ps1 -Level 0 -Discovery -CaptureMode FULL
 ```
 
-**CONTENT** is the default and collects UI structure and descriptive metadata. **FULL** additionally captures available application contents and values for Discovery. Use only approved test data. The demo uses synthetic data; password values are not intentionally read.
+**CONTENT** (default) collects UI structure and descriptive metadata. **FULL** additionally captures available application contents, input values and control states. Use approved test data; the demo uses synthetic data. Password values are not intentionally read.
 
-## Using Robot Framework instead?
+To configure Discovery for your own tests, use `TZ_DISCOVERY_ENABLED` and `TZ_CAPTURE_MODE`:
 
-Choose one adapter, then run Level 0 followed by Level 1 using the same project credentials from step 2.
+**PowerShell**
+
+```powershell
+$env:TZ_DISCOVERY_ENABLED = "1"
+$env:TZ_CAPTURE_MODE = "FULL"
+```
+
+**CMD**
+
+```cmd
+set "TZ_DISCOVERY_ENABLED=1"
+set "TZ_CAPTURE_MODE=FULL"
+```
+
+Set `TZ_DISCOVERY_ENABLED` to `0` to disable Discovery again. The standard native Python mode collects element-level metadata rather than full UI snapshots on successful lookups.
+
+### Extended native access
+
+```powershell
+.\run-python.ps1 -Level 0 -NativeCoverage
+```
+
+Try compound locators, generic controls and direct child access. Add `-Native` for a comparison without TestZombie.
+
+## Robot Framework
+
+Use the same project credentials from step 2.
 
 **FlaUILibrary**
 
@@ -79,29 +133,25 @@ Choose one adapter, then run Level 0 followed by Level 1 using the same project 
 .\run.ps1 -Backend RPA -Level 1
 ```
 
-Robot reports are written to `results/`. For a comparison without TestZombie, use `.\run.ps1 -Level 1 -Native` with the corresponding backend.
+Robot reports are written to `results/`. Add `-Native` to compare with a run without TestZombie.
 
 ## Optional: Code Update
 
-Try locator updates safely on a copy of the FlaUI test resources (after FlaUI setup):
+After FlaUI setup, try locator updates on a copy of the test resources:
 
 ```powershell
 .\run-codeupdate.ps1 -Level 0 -CodeUpdate -ResetSandbox
 .\run-codeupdate.ps1 -Level 1 -CodeUpdate
 ```
 
-Review the changes in `codeupdate-sandbox/`. Your original sample tests are not modified by this workflow.
-
-## Use TestZombie with your own tests
-
-Install `testzombie-windows` in your existing test environment, set your project credentials and start your native tests using the TestZombie runner. See [the Windows package on PyPI](https://pypi.org/project/testzombie-windows/) for Python and Robot Framework integration commands.
+Review changes in `codeupdate-sandbox/`.
 
 ## Help
 
-- For a local wheel instead of PyPI, pass `-LibraryPath 'C:\path\testzombie_windows-0.2.27-py3-none-any.whl'` to the setup script you use.
-- If a run cannot heal, check your credentials and project settings, and run Level 0 first in the same project.
-- To use explicit window configuration instead of automatic detection, add `-ConfiguredContext` to the Python runner.
-- Keep the desktop unlocked. The WPF application needs an interactive Windows session.
-- For an existing baseline from an older version, run `.\run-python.ps1 -Level 0 -RefreshMetadata` once.
+- Library missing or outdated? Run the setup script for your adapter again. For a local wheel, pass `-LibraryPath 'C:\path\testzombie_windows-0.2.30-py3-none-any.whl'` to the setup script.
+- API initialization failed? Check your project credentials in the current terminal and any local configuration file. A native test can still pass without TestZombie being active.
+- Keep the desktop unlocked and run Level 0 in the same project before trying healing.
+
+For your own tests, see the integration instructions on [PyPI](https://pypi.org/project/testzombie-windows/).
 
 Visit [testzombie.ai](https://testzombie.ai) to get started.

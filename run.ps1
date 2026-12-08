@@ -54,7 +54,7 @@ if (-not (Test-Path -LiteralPath $PythonExe)) { throw "Python nicht gefunden: $P
 if (-not $Native) {
     $syncScript = Join-Path $root 'tools\verify_library.py'
     & $PythonExe $syncScript
-    if ($LASTEXITCODE -ne 0) { throw 'TestZombie Windows Library nicht installiert. Siehe README.md: Installation per pip oder -LibraryPath.' }
+    if ($LASTEXITCODE -ne 0) { throw 'TestZombie Windows Library fehlt oder ist inkompatibel. .\setup.ps1 (FlaUI) oder .\setup-rpa.ps1 (RPA) ausfuehren.' }
 }
 
 if ($Native) {

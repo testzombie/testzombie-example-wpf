@@ -71,7 +71,7 @@ if (-not $rpaInstalled) {
 # Die RPA-Umgebung braucht eine eigene pip-Installation der Library.
 # Der LibraryPath ist ein optionaler Pfad zu Wheel oder pyproject-Verzeichnis.
 $verify = Join-Path $root 'tools\verify_library.py'
-$installSpec = 'testzombie-windows>=0.2.27'
+$installSpec = 'testzombie-windows>=0.2.30'
 if ($LibraryPath) {
     if (-not (Test-Path -LiteralPath $LibraryPath)) { throw "LibraryPath nicht gefunden: $LibraryPath" }
     $installSpec = (Resolve-Path -LiteralPath $LibraryPath).ProviderPath

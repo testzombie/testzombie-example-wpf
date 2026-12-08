@@ -17,7 +17,7 @@ if (-not (Test-Path -LiteralPath $python)) {
     else { throw 'Python fehlt; mit -PythonPath C:\Pfad\python.exe konfigurieren.' }
     if ($LASTEXITCODE -ne 0) { throw 'Konnte .venv-uia nicht anlegen.' }
 }
-$source = 'testzombie-windows>=0.2.27'
+$source = 'testzombie-windows>=0.2.30'
 if ($LibraryPath) {
     if (-not (Test-Path -LiteralPath $LibraryPath)) { throw "LibraryPath nicht gefunden: $LibraryPath" }
     $source = (Resolve-Path -LiteralPath $LibraryPath).ProviderPath
