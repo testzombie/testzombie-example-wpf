@@ -6,6 +6,11 @@ param(
     [string] $PythonExe = '',
     [switch] $VerboseKeywords,
     [switch] $Native,
+    [switch] $AutoContext,
+    [switch] $ConfiguredContext,
+    [switch] $Discovery,
+    [switch] $NoDiscovery,
+    [ValidateSet('CONTENT', 'FULL')] [string] $CaptureMode = 'CONTENT',
     [string] $Suite = '',
     [switch] $EnableCodeUpdate,
     [switch] $DisableCodeUpdate,
@@ -92,9 +97,21 @@ if ($Level -eq 3 -or -not (Test-Path -LiteralPath $app)) {
     & dotnet build $csproj --configuration Release
     if ($LASTEXITCODE -ne 0) { throw 'WPF-Build fehlgeschlagen.' }
 }
-if (-not $env:TZ_APP_NAME) { $env:TZ_APP_NAME = 'TestZombie.WpfDemo' }
-if (-not $env:TZ_WINDOW_NAME) { $env:TZ_WINDOW_NAME = 'TestZombie WPF Demo' }
-if (-not $env:TZ_WINDOW_AUTOMATION_ID) { $env:TZ_WINDOW_AUTOMATION_ID = 'TestZombieDemoWindow' }
+if ($AutoContext -and $ConfiguredContext) { throw 'Choose AutoContext or ConfiguredContext, not both.' }
+if ($Discovery -and $NoDiscovery) { throw 'Choose Discovery or NoDiscovery, not both.' }
+if ($AutoContext) {
+    foreach ($name in @('TZ_APP_NAME', 'TZ_WINDOW_NAME', 'TZ_WINDOW_AUTOMATION_ID')) {
+        Remove-Item "Env:$name" -ErrorAction SilentlyContinue
+    }
+}
+if ($ConfiguredContext) {
+    if (-not $env:TZ_APP_NAME) { $env:TZ_APP_NAME = 'TestZombie.WpfDemo' }
+    if (-not $env:TZ_WINDOW_NAME) { $env:TZ_WINDOW_NAME = 'TestZombie WPF Demo' }
+    if (-not $env:TZ_WINDOW_AUTOMATION_ID) { $env:TZ_WINDOW_AUTOMATION_ID = 'TestZombieDemoWindow' }
+}
+if ($Discovery) { $env:TZ_DISCOVERY_ENABLED = '1' }
+if ($NoDiscovery) { $env:TZ_DISCOVERY_ENABLED = '0' }
+if ($PSBoundParameters.ContainsKey('CaptureMode')) { $env:TZ_CAPTURE_MODE = $CaptureMode }
 # Do not enable internal development-only AI test overrides in customer examples.
 $env:TZ_WINDOWS_TEST_FORCE_AI = '0'
 if ($VerboseKeywords -and -not $Native) { $env:TZ_ROBOT_DIAGNOSTICS = '1' }

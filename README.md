@@ -1,5 +1,7 @@
 # TestZombie AI – WPF Example
 
+**Version 0.2.32**
+
 Try self-healing and Discovery with a real Windows desktop application. Run the same tests against different UI versions without changing their locators.
 
 ## Requirements
@@ -9,25 +11,19 @@ Try self-healing and Discovery with a real Windows desktop application. Run the 
 - .NET 10 SDK
 - A project on [TestZombie AI](https://testzombie.ai)
 
-## Quick start (Python)
+## Quick start
 
 Open a terminal in the extracted or cloned repository. Choose PowerShell or Windows Command Prompt (CMD) and use that same terminal for all three steps.
 
 ### 1. Install
 
-**PowerShell**
+Choose your integration. The setup creates or reuses a Python virtual environment and installs TestZombie Windows 0.2.32 or later. The runner builds and starts the WPF app for you.
 
-```powershell
-.\setup-uia.ps1
-```
-
-**CMD**
-
-```cmd
-powershell -NoProfile -File .\setup-uia.ps1
-```
-
-The setup creates a Python virtual environment and installs TestZombie Windows 0.2.30 or later. The runner builds and starts the WPF app for you.
+| Integration | PowerShell | CMD |
+| --- | --- | --- |
+| Python UIAutomation | `.\setup-uia.ps1` | `powershell -NoProfile -File .\setup-uia.ps1` |
+| Robot + FlaUI | `.\setup.ps1` | `powershell -NoProfile -File .\setup.ps1` |
+| Robot + RPA.Windows | `.\setup-rpa.ps1` | `powershell -NoProfile -File .\setup-rpa.ps1` |
 
 ### 2. Connect your project
 
@@ -49,23 +45,51 @@ Replace the placeholders with your credentials. These settings are local to the 
 
 ### 3. See self-healing in action
 
-**PowerShell**
+Run Level 0 first to establish a baseline, then Level 1 with changed UI locators. Use the same project and test framework for both runs.
+
+**Python UIAutomation – PowerShell**
 
 ```powershell
 .\run-python.ps1 -Level 0
 .\run-python.ps1 -Level 1
 ```
 
-**CMD**
+**Python UIAutomation – CMD**
 
 ```cmd
 powershell -NoProfile -File .\run-python.ps1 -Level 0
 powershell -NoProfile -File .\run-python.ps1 -Level 1
 ```
 
-Level 0 establishes the baseline. Level 1 changes the UI locators; TestZombie attempts to heal them automatically. Both runs use the same test and project. The Python runner automatically detects the demo window.
+**Robot Framework + FlaUI – PowerShell**
 
-View your runs and healing results in the TestZombie dashboard. The native test is in `tests/python_uiautomation_original.py`.
+```powershell
+.\run.ps1 -Backend FLAUI -Level 0 -NoDiscovery
+.\run.ps1 -Backend FLAUI -Level 1 -NoDiscovery
+```
+
+**Robot Framework + FlaUI – CMD**
+
+```cmd
+powershell -NoProfile -File .\run.ps1 -Backend FLAUI -Level 0 -NoDiscovery
+powershell -NoProfile -File .\run.ps1 -Backend FLAUI -Level 1 -NoDiscovery
+```
+
+**Robot Framework + RPA.Windows – PowerShell**
+
+```powershell
+.\run.ps1 -Backend RPA -Level 0 -NoDiscovery
+.\run.ps1 -Backend RPA -Level 1 -NoDiscovery
+```
+
+**Robot Framework + RPA.Windows – CMD**
+
+```cmd
+powershell -NoProfile -File .\run.ps1 -Backend RPA -Level 0 -NoDiscovery
+powershell -NoProfile -File .\run.ps1 -Backend RPA -Level 1 -NoDiscovery
+```
+
+Automatic context detection is available in all three runners. No explicit window filters are needed for the demo when its target is unambiguous. View test runs and healing results in the TestZombie dashboard. A native test may pass even if TestZombie initialization failed; check the startup log.
 
 ## Explore further
 
@@ -103,7 +127,7 @@ set "TZ_DISCOVERY_ENABLED=1"
 set "TZ_CAPTURE_MODE=FULL"
 ```
 
-Set `TZ_DISCOVERY_ENABLED` to `0` to disable Discovery again. The standard native Python mode collects element-level metadata rather than full UI snapshots on successful lookups.
+Set `TZ_DISCOVERY_ENABLED` to `0` to disable Discovery again. In all three runners, standard mode collects element-level metadata for supported successful lookups rather than full UI snapshots. For Python, ensure your local configuration does not re-enable Discovery after you disable it in the terminal.
 
 ### Extended native access
 
@@ -113,27 +137,18 @@ Set `TZ_DISCOVERY_ENABLED` to `0` to disable Discovery again. The standard nativ
 
 Try compound locators, generic controls and direct child access. Add `-Native` for a comparison without TestZombie.
 
-## Robot Framework
+## More Robot Framework examples
 
-Use the same project credentials from step 2.
-
-**FlaUILibrary**
+Try Levels 2 and 3 using the same `run.ps1` command for your backend. To collect Discovery states and actions:
 
 ```powershell
-.\setup.ps1
-.\run.ps1 -Level 0
-.\run.ps1 -Level 1
+.\run.ps1 -Backend FLAUI -Level 0 -Discovery -CaptureMode CONTENT
+.\run.ps1 -Backend RPA -Level 0 -Discovery -CaptureMode CONTENT
 ```
 
-**RPA.Windows**
+Replace `CONTENT` with `FULL` to include additional available content. Use `-NoDiscovery` to return to standard mode. For a native comparison, add `-Native` to the corresponding runner command. Reports are written to `results/`.
 
-```powershell
-.\setup-rpa.ps1
-.\run.ps1 -Backend RPA -Level 0
-.\run.ps1 -Backend RPA -Level 1
-```
-
-Robot reports are written to `results/`. Add `-Native` to compare with a run without TestZombie.
+`-AutoContext` clears explicit application and window filters after loading local configuration. `-ConfiguredContext` supplies demo-specific filters. The RPA runner prefers the shared `.venv` if RPA.Windows is already installed there; use `-PythonExe .\.venv-rpa\Scripts\python.exe` to explicitly select the separate environment if present.
 
 ## Optional: Code Update
 
@@ -148,7 +163,7 @@ Review changes in `codeupdate-sandbox/`.
 
 ## Help
 
-- Library missing or outdated? Run the setup script for your adapter again. For a local wheel, pass `-LibraryPath 'C:\path\testzombie_windows-0.2.30-py3-none-any.whl'` to the setup script.
+- Library missing or outdated? Run the setup script for your adapter again. For a local wheel, pass `-LibraryPath 'C:\path\testzombie_windows-0.2.32-py3-none-any.whl'` to the setup script.
 - API initialization failed? Check your project credentials in the current terminal and any local configuration file. A native test can still pass without TestZombie being active.
 - Keep the desktop unlocked and run Level 0 in the same project before trying healing.
 

@@ -11,7 +11,7 @@ from pathlib import Path
 import sys
 
 PACKAGE = 'testzombie-windows'
-MIN_VERSION = (0, 2, 30)
+MIN_VERSION = (0, 2, 32)
 
 
 def verify(kind='robot'):
@@ -27,7 +27,7 @@ def verify(kind='robot'):
         raise RuntimeError(f'Ungueltige Library-Version: {version}') from exc
     if numbers < MIN_VERSION:
         raise RuntimeError(f'Installierte Library {version} ist zu alt. '
-                           'Dieses Example benoetigt mindestens 0.2.30. '
+                           'Dieses Example benoetigt mindestens 0.2.32. '
                            f'Bitte {setup} erneut ausfuehren.')
     for name in ('testzombie_windows', 'testzombie_windows.uia_actions',
                  'testzombie_windows.resource_listener', 'uiautomation'):
