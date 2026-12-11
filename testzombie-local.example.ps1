@@ -9,3 +9,6 @@ $env:TZ_API_EMAIL = ''
 # Optional: additional Discovery content (approved test data only).
 # $env:TZ_DISCOVERY_ENABLED = '1'
 # $env:TZ_CAPTURE_MODE = 'FULL'
+
+# Optional: live console progress while Discovery is enabled (default: off).
+# $env:TZ_DISCOVERY_VERBOSE = '1'

@@ -1,6 +1,6 @@
 # TestZombie AI – WPF Example
 
-**Version 0.2.32**
+**Version 0.2.33**
 
 Try self-healing and Discovery with a real Windows desktop application. Run the same tests against different UI versions without changing their locators.
 
@@ -17,7 +17,7 @@ Open a terminal in the extracted or cloned repository. Choose PowerShell or Wind
 
 ### 1. Install
 
-Choose your integration. The setup creates or reuses a Python virtual environment and installs TestZombie Windows 0.2.32 or later. The runner builds and starts the WPF app for you.
+Choose your integration. The setup creates or reuses a Python virtual environment and installs TestZombie Windows 0.2.33 or later. The runner builds and starts the WPF app for you.
 
 | Integration | PowerShell | CMD |
 | --- | --- | --- |
@@ -129,6 +129,26 @@ set "TZ_CAPTURE_MODE=FULL"
 
 Set `TZ_DISCOVERY_ENABLED` to `0` to disable Discovery again. In all three runners, standard mode collects element-level metadata for supported successful lookups rather than full UI snapshots. For Python, ensure your local configuration does not re-enable Discovery after you disable it in the terminal.
 
+### Live Discovery progress (optional)
+
+Enable high-level progress output to see detected controls, snapshot durations, recorded states and upload status while Discovery is running. Works with Python UIAutomation, FlaUI and RPA.Windows in CONTENT and FULL modes.
+
+**PowerShell**
+
+```powershell
+$env:TZ_DISCOVERY_VERBOSE = "1"
+.\run-python.ps1 -Level 0 -Discovery -CaptureMode CONTENT
+```
+
+**CMD**
+
+```cmd
+set "TZ_DISCOVERY_VERBOSE=1"
+powershell -NoProfile -File .\run-python.ps1 -Level 0 -Discovery -CaptureMode CONTENT
+```
+
+For Robot Framework, use the Discovery commands below with the same environment variable. Set `TZ_DISCOVERY_VERBOSE` to `0` to disable live logging. The default is off; it has no effect when Discovery is disabled or initialization fails. Use approved test environments and log destinations: technical AutomationIds may contain confidential information even with best-effort filtering. Console output can add runtime in verbose Discovery mode. If `testzombie-local.ps1` sets the flag, that setting overrides the terminal environment.
+
 ### Extended native access
 
 ```powershell
@@ -163,7 +183,7 @@ Review changes in `codeupdate-sandbox/`.
 
 ## Help
 
-- Library missing or outdated? Run the setup script for your adapter again. For a local wheel, pass `-LibraryPath 'C:\path\testzombie_windows-0.2.32-py3-none-any.whl'` to the setup script.
+- Library missing or outdated? Run the setup script for your adapter again. For a local wheel, pass `-LibraryPath 'C:\path\testzombie_windows-0.2.33-py3-none-any.whl'` to the setup script.
 - API initialization failed? Check your project credentials in the current terminal and any local configuration file. A native test can still pass without TestZombie being active.
 - Keep the desktop unlocked and run Level 0 in the same project before trying healing.
 

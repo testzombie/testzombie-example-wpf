@@ -101,7 +101,7 @@ if ($LASTEXITCODE -ne 0) { throw 'Python-Abhaengigkeiten konnten nicht installie
 # Die Library gehoert NICHT zum Example. Bei setup per pip installieren oder
 # ein explizites lokales Wheel/Projektverzeichnis angeben. Keine sibling-Suche.
 $verify = Join-Path $root 'tools\verify_library.py'
-$installSpec = 'testzombie-windows>=0.2.32'
+$installSpec = 'testzombie-windows>=0.2.33'
 if (-not [string]::IsNullOrWhiteSpace($LibraryPath)) {
     if (-not (Test-Path -LiteralPath $LibraryPath)) { throw "LibraryPath nicht gefunden: $LibraryPath" }
     $installSpec = (Resolve-Path -LiteralPath $LibraryPath).ProviderPath
@@ -119,7 +119,7 @@ if ($needsInstall) {
     $pipArgs += $installSpec
     & $venvPython @pipArgs
     if ($LASTEXITCODE -ne 0) {
-        throw 'Library-Installation fehlgeschlagen. Wenn noch kein Paketindex konfiguriert ist: .\setup.ps1 -LibraryPath C:\Pfad\testzombie_windows-0.2.32-py3-none-any.whl'
+        throw 'Library-Installation fehlgeschlagen. Wenn noch kein Paketindex konfiguriert ist: .\setup.ps1 -LibraryPath C:\Pfad\testzombie_windows-0.2.33-py3-none-any.whl'
     }
 }
 & $venvPython $verify
